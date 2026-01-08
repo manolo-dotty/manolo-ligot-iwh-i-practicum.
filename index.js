@@ -10,17 +10,63 @@ app.use(express.json());
 // * Please DO NOT INCLUDE the private app access token in your repo. Don't do this practicum in your normal account.
 const PRIVATE_APP_ACCESS = '';
 
-// TODO: ROUTE 1 - Create a new app.get route for the homepage to call your custom object data. Pass this data along to the front-end and create a new pug template in the views folder.
+// Replace this with your custom object type (objectType) name defined in HubSpot
+const CUSTOM_OBJECT = '2-223677280';
 
-// * Code for Route 1 goes here
+// ROUTE 1 - Homepage: fetch and render custom object records
+app.get('/', async (req, res) => {
+    const url = `https://api.hubapi.com/crm/v3/objects/${CUSTOM_OBJECT}`;
+    const headers = {
+        Authorization: `Bearer ${PRIVATE_APP_ACCESS}`,
+        'Content-Type': 'application/json'
+    };
 
-// TODO: ROUTE 2 - Create a new app.get route for the form to create or update new custom object data. Send this data along in the next route.
+    // Request the specific custom properties so they are included in the response
+    const params = {
+        properties: 'name,age,type',
+        limit: 100
+    };
 
-// * Code for Route 2 goes here
+    try {
+        const resp = await axios.get(url, { headers, params });
+        const data = resp.data.results;
+        res.render('homepage', { title: 'Custom Objects | Integrating With HubSpot I Practicum', data });
+    } catch (error) {
+        console.error(error);
+        // Render the page even if the API call fails so the front end can show an empty state
+        res.render('homepage', { title: 'Custom Objects | Integrating With HubSpot I Practicum', data: [] });
+    }
+});
 
-// TODO: ROUTE 3 - Create a new app.post route for the custom objects form to create or update your custom object data. Once executed, redirect the user to the homepage.
+// ROUTE 2 - Form page to create or update a custom object record
+app.get('/update-cobj', (req, res) => {
+    res.render('updates', { title: 'Update Custom Object Form | Integrating With HubSpot I Practicum' });
+});
 
-// * Code for Route 3 goes here
+// ROUTE 3 - Handle form submission and create a new custom object record
+app.post('/update-cobj', async (req, res) => {
+    const createPayload = {
+        properties: {
+            "name": req.body.name,
+            "age": req.body.age,
+            "type": req.body.type
+        }
+    };
+
+    const createUrl = `https://api.hubapi.com/crm/v3/objects/${CUSTOM_OBJECT}`;
+    const headers = {
+        Authorization: `Bearer ${PRIVATE_APP_ACCESS}`,
+        'Content-Type': 'application/json'
+    };
+
+    try {
+        await axios.post(createUrl, createPayload, { headers });
+        res.redirect('/');
+    } catch (err) {
+        console.error(err);
+        res.redirect('back');
+    }
+});
 
 /** 
 * * This is sample code to give you a reference for how you should structure your calls. 

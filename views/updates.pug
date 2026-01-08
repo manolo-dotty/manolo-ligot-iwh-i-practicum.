@@ -1,0 +1,24 @@
+//- Replace the property names below with the three custom property keys you created in HubSpot
+doctype html
+html
+    head
+        title= `${title}`
+        meta(name="viewport" content="width=device-width, initial-scale=1")
+        link(rel="stylesheet", href="/css/style.css")
+    body
+        a(href="/") Return to the homepage
+        h1 Update Custom Object Form
+        form(action="/update-cobj" method="post")
+            label(for="name") Name
+            input#name(type="text" name="name" required)
+
+            label(for="age") Age
+            input#age(type="number" name="age" required)
+
+            label(for="type") Type
+            input#type(type="text" name="type" required)
+
+            button(type="submit") Submit
+
+        p
+            small ⚠️ Using `name`, `age`, and `type` as the custom property keys.

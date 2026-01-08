@@ -1,0 +1,27 @@
+doctype html
+html
+    head
+        title= `${title}`
+        meta(name="viewport" content="width=device-width, initial-scale=1")
+        link(rel="stylesheet", href="/css/style.css")
+    body
+        a(href="/update-cobj") Add to this table
+        h1 Custom Objects
+
+        if data && data.length
+            table
+                thead
+                    tr
+                        th ID
+                        th Name
+                        th Age
+                        th Type
+                tbody
+                    each item in data
+                        tr
+                            td #{item.id}
+                            td #{item.properties && item.properties.name ? item.properties.name : ''}
+                            td #{item.properties && item.properties.age ? item.properties.age : ''}
+                            td #{item.properties && item.properties.type ? item.properties.type : ''}
+        else
+            p No records found.
